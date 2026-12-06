@@ -131,6 +131,8 @@ class HomeCardEditor extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() protected config?: Config;
   protected schema: Schema = [];
+  /** Options that are on unless set: shown as on, and left out of the YAML while on. */
+  protected defaults: Config = {};
 
   /** Turns the stored config into the shape the form edits. */
   protected toForm(c: Config): Config {
@@ -147,6 +149,7 @@ class HomeCardEditor extends LitElement {
   private changed(e: CustomEvent) {
     e.stopPropagation();
     const config = clean(e.detail.value);
+    for (const [k, v] of Object.entries(this.defaults)) if (config[k] === v) delete config[k];
     this.config = config;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
   }
@@ -155,7 +158,7 @@ class HomeCardEditor extends LitElement {
     if (!this.config || !this.hass) return html``;
     return html`<ha-form
       .hass=${this.hass}
-      .data=${this.config}
+      .data=${{ ...this.defaults, ...this.config }}
       .schema=${this.schema}
       .computeLabel=${this.label}
       .computeHelper=${this.helper}
@@ -186,6 +189,7 @@ const interactions = (withConfirm = true) => ({
 });
 
 class ButtonEditor extends HomeCardEditor {
+  protected defaults = { controls: true };
   protected schema = [
     field("entity", entity()),
     { type: "grid", name: "", schema: [field("name", text), field("icon", icon, { context: { icon_entity: "entity" } })] },
@@ -246,6 +250,7 @@ const node = (name: string, extra: Schema, expanded = false) => ({
 });
 
 class PowerFlowEditor extends HomeCardEditor {
+  protected defaults = { show_self_sufficiency: true };
   protected schema = [
     field("title", text),
     node("solar", [field("entity", entity("sensor")), field("to", select([["auto", "House first, rest to grid"], ["grid", "Grid only"]]))], true),
