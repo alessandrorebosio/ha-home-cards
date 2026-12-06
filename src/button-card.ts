@@ -108,6 +108,20 @@ const DEVICE_CLASS_ICON: Record<string, string> = {
   timestamp: "mdi:clock-outline",
 };
 
+const DEVICE_CLASS_COLOR: Record<string, string> = {
+  temperature: "deep-orange",
+  humidity: "light-blue",
+  power: "amber",
+  energy: "amber",
+  battery: "green",
+  illuminance: "yellow",
+  water: "blue",
+  volume_flow_rate: "cyan",
+  carbon_dioxide: "teal",
+  pressure: "indigo",
+  atmospheric_pressure: "indigo",
+};
+
 const DOMAIN_COLOR: Record<string, string> = {
   light: "amber",
   switch: "blue",
@@ -203,6 +217,7 @@ export class ButtonCard extends LitElement {
       }
       if (d === "climate") name = HVAC_COLOR[s.attributes.hvac_action === "heating" ? "heat" : s.attributes.hvac_action === "cooling" ? "cool" : s.state];
       else if (d === "lock") name = s.state === "locked" ? "green" : "red";
+      else if (d === "sensor") name = DEVICE_CLASS_COLOR[s.attributes.device_class];
       else name = DOMAIN_COLOR[d];
     }
     if (!name) return "var(--primary-color)";
@@ -251,9 +266,15 @@ export class ButtonCard extends LitElement {
     if (d === "light" && s.state === "on" && s.attributes.brightness !== undefined)
       return `${Math.round((s.attributes.brightness / 255) * 100)}%`;
     if (d === "climate") {
-      const cur = s.attributes.current_temperature;
-      const unit = s.attributes.temperature_unit ?? "°";
-      return cur !== undefined ? `${base} · ${cur}${unit.startsWith("°") ? "°" : " " + unit}` : base;
+      // "Heating · 19.0°": what it is doing and the room temperature now; the mode is on the chip.
+      const a = s.attributes;
+      const action = a.hvac_action
+        ? h.formatEntityAttributeValue
+          ? h.formatEntityAttributeValue(s, "hvac_action")
+          : String(a.hvac_action).replace(/_/g, " ")
+        : base;
+      const cur = a.current_temperature;
+      return cur !== undefined && cur !== null ? `${action} · ${Number(cur).toFixed(1)}°` : action;
     }
     if (d === "cover" && s.attributes.current_position !== undefined && s.state === "open")
       return `${base} · ${s.attributes.current_position}%`;
@@ -360,17 +381,32 @@ export class ButtonCard extends LitElement {
           void this.call("climate", "set_temperature", { temperature: v }).finally(() => (this.dragging = undefined));
         }, 700);
       };
-      const modes: string[] = a.hvac_modes ?? [];
-      return html`<div class="buttons">
-        ${modes.length > 1
-          ? html`<button class="pill mode" @click=${() => moreInfo(this, s.entity_id)} aria-label="Mode">
-              <ha-icon .icon=${s.state === "off" ? "mdi:power" : s.state === "cool" ? "mdi:snowflake" : s.state === "heat" ? "mdi:fire" : "mdi:thermostat-auto"}></ha-icon>
-            </button>`
-          : nothing}
+      const h = this.hass!;
+      const modeIcon: Record<string, string> = {
+        off: "mdi:power",
+        heat: "mdi:fire",
+        cool: "mdi:snowflake",
+        heat_cool: "mdi:sun-snowflake-variant",
+        auto: "mdi:thermostat-auto",
+        dry: "mdi:water-percent",
+        fan_only: "mdi:fan",
+      };
+      const decimals = step < 1 ? 1 : 0;
+      return html`<div class="climate">
+        <button class="mode-chip" @click=${() => moreInfo(this, s.entity_id)} aria-label="Mode">
+          <ha-icon .icon=${modeIcon[s.state] ?? "mdi:thermostat"}></ha-icon>
+          <span>${h.formatEntityState ? h.formatEntityState(s) : s.state.replace(/_/g, " ")}</span>
+        </button>
         ${target !== undefined && target !== null
-          ? html`<button class="pill" @click=${() => set(-step)} aria-label="Lower"><ha-icon icon="mdi:minus"></ha-icon></button>
-              <span class="target">${Number(target).toFixed(step < 1 ? 1 : 0)}°</span>
-              <button class="pill" @click=${() => set(step)} aria-label="Raise"><ha-icon icon="mdi:plus"></ha-icon></button>`
+          ? html`<div class="stepper">
+              <button class="round" @click=${() => set(-step)} ?disabled=${target <= (a.min_temp ?? -Infinity)} aria-label="Lower">
+                <ha-icon icon="mdi:minus"></ha-icon>
+              </button>
+              <span class="target ${this.dragging !== undefined ? "pending" : ""}">${Number(target).toFixed(decimals)}<small>°</small></span>
+              <button class="round" @click=${() => set(step)} ?disabled=${target >= (a.max_temp ?? Infinity)} aria-label="Raise">
+                <ha-icon icon="mdi:plus"></ha-icon>
+              </button>
+            </div>`
           : nothing}
       </div>`;
     }
@@ -417,6 +453,9 @@ export class ButtonCard extends LitElement {
   static styles = css`
     :host {
       --tile-radius: var(--ha-card-border-radius, 12px);
+      /* Neutral button surfaces with good contrast in light and dark themes. */
+      --hc-surface: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      --hc-surface-hover: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
     }
     ha-card {
       height: 100%;
@@ -553,31 +592,77 @@ export class ButtonCard extends LitElement {
       height: 40px;
       min-width: 40px;
       border-radius: 12px;
-      background: color-mix(in srgb, var(--tile-color) 12%, var(--secondary-background-color, #f2f2f2));
+      background: var(--hc-surface);
       color: var(--primary-text-color);
       transition: background 0.15s;
     }
-    .pill:not([disabled]):hover {
-      background: color-mix(in srgb, var(--tile-color) 22%, var(--secondary-background-color, #f2f2f2));
+    .pill:not([disabled]):hover,
+    .round:not([disabled]):hover {
+      background: var(--hc-surface-hover);
     }
     .pill ha-icon {
       --mdc-icon-size: 20px;
     }
-    .pill.mode {
-      flex: none;
-      width: 40px;
+    .climate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
     }
-    .pill.mode ha-icon {
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px 0 10px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--tile-color) 16%, transparent);
+      color: var(--primary-text-color);
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .mode-chip ha-icon {
+      --mdc-icon-size: 18px;
       color: var(--tile-color);
     }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .round {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--hc-surface);
+      color: var(--primary-text-color);
+      transition: background 0.15s;
+    }
+    .round ha-icon {
+      --mdc-icon-size: 20px;
+    }
     .target {
-      flex: none;
-      min-width: 52px;
+      min-width: 64px;
       text-align: center;
-      font-size: 1.1rem;
-      font-weight: 500;
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1;
       color: var(--primary-text-color);
       font-variant-numeric: tabular-nums;
+      transition: opacity 0.15s;
+    }
+    .target small {
+      font-size: 0.9rem;
+      vertical-align: top;
+      margin-left: 1px;
+      color: var(--secondary-text-color);
+    }
+    .target.pending {
+      color: var(--tile-color);
     }
     .slider {
       position: relative;
@@ -585,7 +670,7 @@ export class ButtonCard extends LitElement {
       height: 40px;
       border-radius: 12px;
       overflow: hidden;
-      background: color-mix(in srgb, var(--tile-color) 14%, var(--secondary-background-color, #f2f2f2));
+      background: var(--hc-surface);
     }
     .slider::before {
       content: "";

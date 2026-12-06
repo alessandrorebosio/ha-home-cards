@@ -347,9 +347,9 @@ export class PowerFlowCard extends LitElement {
             grid?.icon ?? "mdi:transmission-tower",
             grid?.name ?? "Grid",
             [
-              // Like the energy dashboard: export ←, import →; idle shows 0 import.
-              ...(f.gridExport > t ? [html`<span class="grid-out c">← ${formatPower(f.gridExport)}</span>`] : []),
-              ...(f.gridImport > t || f.gridExport <= t ? [html`<span class="grid-in c">→ ${formatPower(f.gridImport)}</span>`] : []),
+              // Always both directions, like the energy dashboard: ← to the grid, → from the grid.
+              html`<span class="grid-out c ${f.gridExport > t ? "" : "idle"}">← ${formatPower(f.gridExport)}</span>`,
+              html`<span class="grid-in c ${f.gridImport > t ? "" : "idle"}">→ ${formatPower(f.gridImport)}</span>`,
             ],
             grid?.entity ?? grid?.import ?? home?.entity,
           )}
@@ -544,6 +544,10 @@ export class PowerFlowCard extends LitElement {
     }
     .c {
       color: var(--c);
+    }
+    .c.idle {
+      color: var(--secondary-text-color);
+      opacity: 0.7;
     }
     .soc {
       font-size: 0.72rem;

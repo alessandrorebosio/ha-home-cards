@@ -185,7 +185,8 @@ ent("switch.pompa", "on", { friendly_name: "Garden pump", icon: "mdi:pump" });
 ent("climate.soggiorno", "heat", { friendly_name: "Living room", current_temperature: 20.4, temperature: 21, target_temp_step: 0.5, hvac_modes: ["off", "heat", "cool"], hvac_action: "heating", min_temp: 7, max_temp: 30 });
 ent("cover.garage", "open", { friendly_name: "Garage door", current_position: 100, supported_features: 15 });
 ent("lock.ingresso", "locked", { friendly_name: "Front door" });
-ent("sensor.temperatura_esterna", "8.2", { friendly_name: "Outside", unit_of_measurement: "°C", icon: "mdi:thermometer" });
+ent("sensor.temperatura_esterna", "8.2", { friendly_name: "Outside", unit_of_measurement: "°C", device_class: "temperature" });
+ent("sensor.umidita", "48", { friendly_name: "Humidity", unit_of_measurement: "%", device_class: "humidity" });
 
 add("home-chips-card", {
   chips: [
@@ -211,7 +212,8 @@ tile({ entity: "switch.pompa" });
 tile({ entity: "lock.ingresso" });
 tile({ entity: "climate.soggiorno" });
 tile({ entity: "cover.garage" });
-tile({ entity: "sensor.temperatura_esterna", secondary: "last-changed" });
+tile({ entity: "sensor.temperatura_esterna" });
+tile({ entity: "sensor.umidita" });
 tile({ entity: "scene.chiudi_scuretti", layout: "vertical", color: "purple" });
 
 (window as any).randomize = () => {
