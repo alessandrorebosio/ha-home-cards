@@ -79,7 +79,33 @@ const ICONS: Record<string, [string, string]> = {
   binary_sensor: ["mdi:checkbox-marked-circle", "mdi:checkbox-blank-circle-outline"],
   sensor: ["mdi:eye", "mdi:eye"],
   number: ["mdi:ray-vertex", "mdi:ray-vertex"],
+  select: ["mdi:format-list-bulleted", "mdi:format-list-bulleted"],
+  input_select: ["mdi:format-list-bulleted", "mdi:format-list-bulleted"],
+  water_heater: ["mdi:water-boiler", "mdi:water-boiler-off"],
+  weather: ["mdi:weather-partly-cloudy", "mdi:weather-partly-cloudy"],
+  person: ["mdi:account", "mdi:account-outline"],
   input_number: ["mdi:ray-vertex", "mdi:ray-vertex"],
+};
+
+const DEVICE_CLASS_ICON: Record<string, string> = {
+  temperature: "mdi:thermometer",
+  humidity: "mdi:water-percent",
+  power: "mdi:flash",
+  energy: "mdi:lightning-bolt",
+  battery: "mdi:battery",
+  illuminance: "mdi:brightness-5",
+  pressure: "mdi:gauge",
+  atmospheric_pressure: "mdi:gauge",
+  distance: "mdi:ruler",
+  water: "mdi:water",
+  volume_flow_rate: "mdi:waves-arrow-right",
+  carbon_dioxide: "mdi:molecule-co2",
+  pm25: "mdi:blur",
+  voltage: "mdi:sine-wave",
+  current: "mdi:current-ac",
+  monetary: "mdi:cash",
+  duration: "mdi:timer-outline",
+  timestamp: "mdi:clock-outline",
 };
 
 const DOMAIN_COLOR: Record<string, string> = {
@@ -93,6 +119,7 @@ const DOMAIN_COLOR: Record<string, string> = {
   vacuum: "teal",
   automation: "blue",
   binary_sensor: "orange",
+  water_heater: "deep-orange",
 };
 
 const HVAC_COLOR: Record<string, string> = {
@@ -134,7 +161,10 @@ export class ButtonCard extends LitElement {
 
   getGridOptions() {
     const vertical = this.config?.layout === "vertical";
-    return { columns: vertical ? 3 : 6, rows: vertical ? 2 : this.hasControls() ? 2 : 1, min_columns: 3 };
+    // Climate and media need the full width for their buttons.
+    const d = this.config?.entity ? domainOf(this.config.entity) : "";
+    const wide = this.hasControls() && (d === "climate" || d === "media_player");
+    return { columns: vertical ? 3 : wide ? 12 : 6, rows: vertical ? 2 : this.hasControls() ? 2 : 1, min_columns: 3 };
   }
 
   static getStubConfig(hass: HomeAssistant) {
@@ -184,7 +214,8 @@ export class ButtonCard extends LitElement {
     const d = domainOf(s.entity_id);
     if (d === "lock") return true; // locked green, unlocked red
     if (["scene", "script", "button", "input_button"].includes(d)) return true;
-    if (d === "climate") return s.state !== "off";
+    if (d === "climate" || d === "water_heater") return s.state !== "off";
+    if (d === "select" || d === "input_select") return isAvailable(s);
     if (d === "media_player") return s.state !== "off" && s.state !== "standby" && isAvailable(s);
     if (d === "sensor" || d === "number" || d === "input_number") return isAvailable(s);
     return isActive(s);
@@ -195,6 +226,8 @@ export class ButtonCard extends LitElement {
     if (c.icon) return c.icon;
     if (s?.attributes.icon) return s.attributes.icon;
     const d = s ? domainOf(s.entity_id) : "";
+    const dc = s?.attributes.device_class;
+    if (d === "sensor" && dc && DEVICE_CLASS_ICON[dc]) return DEVICE_CLASS_ICON[dc];
     const pair = ICONS[d];
     if (!pair) return "mdi:gesture-tap";
     return this.active(s) && d !== "lock" ? pair[0] : d === "lock" && s?.state !== "locked" ? pair[0] : pair[1];
