@@ -183,7 +183,8 @@ export class ButtonCard extends LitElement {
     const vertical = this.config?.layout === "vertical";
     // Climate and media need the full width for their buttons.
     const d = this.config?.entity ? domainOf(this.config.entity) : "";
-    const wide = this.hasControls() && (d === "climate" || d === "media_player");
+    // Tiles with controls (sliders, thermostat, media) take the whole row.
+    const wide = this.hasControls() && ["climate", "media_player", "light"].includes(d);
     return { columns: vertical ? 3 : wide ? 12 : 6, rows: vertical ? 2 : this.hasControls() ? 2 : 1, min_columns: 3 };
   }
 
@@ -200,7 +201,8 @@ export class ButtonCard extends LitElement {
     const s = this.stateObj;
     if (!s || this.config?.controls === false || this.config?.layout === "vertical") return false;
     const d = domainOf(s.entity_id);
-    if (d === "light") return s.state === "on" && this.dimmable(s);
+    // Dimmable lights always show the slider, so the tile looks the same on and off.
+    if (d === "light") return isAvailable(s) && this.dimmable(s);
     if (d === "fan") return s.state === "on" && s.attributes.percentage !== undefined;
     if (d === "media_player") return s.state !== "off" && isAvailable(s);
     return ["climate", "cover", "number", "input_number"].includes(d) && isAvailable(s);
@@ -368,7 +370,11 @@ export class ButtonCard extends LitElement {
 
   private controls(s: HassEntity) {
     const d = domainOf(s.entity_id);
-    if (d === "light") return this.slider(Math.round(((s.attributes.brightness ?? 0) / 255) * 100), 1, 100, 1, (v) => this.call("light", "turn_on", { brightness_pct: v }), "%");
+    if (d === "light") {
+      const pct = s.state === "on" ? Math.max(1, Math.round(((s.attributes.brightness ?? 255) / 255) * 100)) : 0;
+      // Dragging an off light turns it on at that brightness; dragging to 0 turns it off.
+      return this.slider(pct, 0, 100, 1, (v) => (v <= 0 ? this.call("light", "turn_off") : this.call("light", "turn_on", { brightness_pct: v })), "%");
+    }
     if (d === "fan") return this.slider(s.attributes.percentage ?? 0, 0, 100, s.attributes.percentage_step ?? 1, (v) => this.call("fan", "set_percentage", { percentage: Math.round(v) }), "%");
     if (d === "number" || d === "input_number") {
       const a = s.attributes;
