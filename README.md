@@ -3,6 +3,11 @@
 Six small, dependency-free Lovelace cards for Home Assistant, built with Lit. They use the
 theme's own colours, so they follow light/dark mode and any Material-style theme.
 
+<p>
+  <img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/power-flow.png" alt="Power flow card" width="49%">
+  <img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/buttons.png" alt="Button and chips cards" width="49%">
+</p>
+
 | Card | Type | What it shows |
 |---|---|---|
 | Water level | `custom:home-water-level-card` | Wells and tanks drawn as vessels that fill up, with alert thresholds |
@@ -37,6 +42,9 @@ Every card has a visual editor: add it from the dashboard with **Add card → Ho
 
 ### Water level
 
+<img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/water-level.png" alt="Water level card" width="560">
+
+
 ```yaml
 type: custom:home-water-level-card
 title: Wells
@@ -54,6 +62,9 @@ entities:
 ```
 
 ### Shutters
+
+<img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/shutters.png" alt="Shutter card" width="560">
+
 
 Shutters driven by push-button channels (a short pulse on "open" or "close")
 need no helper: without `state`, the card shows the last command, read from
@@ -80,6 +91,9 @@ shutters:
 
 ### Hydraulic
 
+<img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/hydraulic.png" alt="Hydraulic card" width="560">
+
+
 ```yaml
 type: custom:home-hydraulic-card
 title: Heating
@@ -102,6 +116,12 @@ circuits:
 ```
 
 ### Power flow
+
+<p>
+  <img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/power-flow.png" alt="Power flow card" width="49%">
+  <img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/power-flow-battery.png" alt="Power flow card with a battery" width="49%">
+</p>
+
 
 Every node accepts a plain entity id or an object with `name` and `icon`.
 `grid` and `battery` take one signed sensor (`invert: true` flips the sign) or two
@@ -152,6 +172,9 @@ threshold: 10   # W below which a line is drawn idle
 ```
 
 ### Button
+
+<img src="https://raw.githubusercontent.com/alessandrorebosio/ha-home-cards/main/docs/images/buttons.png" alt="Button and chips cards" width="560">
+
 
 Tap does what the domain suggests (toggle lights/switches/fans, run scenes and
 scripts, otherwise more-info); hold opens more-info. Controls appear when they

@@ -83,6 +83,16 @@ const hass: any = {
         states[id] = { ...st, state: next, attributes: attrs };
       }
       push();
+
+// Lay the tiles out like a Home Assistant section: 12 columns, each tile spans
+// what its getGridOptions() asks for.
+const fit = () =>
+  grid.querySelectorAll<any>("home-button-card").forEach((el) => {
+    const g = el.getGridOptions();
+    el.style.gridColumn = `span ${g.columns}`;
+    el.style.gridRow = `span ${g.rows}`;
+  });
+fit();
     }
     if (domain === "input_boolean") {
       for (const id of [].concat(data.entity_id)) states[id] = { ...states[id], state: service === "turn_on" ? "on" : "off" };
@@ -113,15 +123,12 @@ add("home-water-level-card", {
 add("home-shutter-card", {
   title: "Shutters",
   all_open: "scene.open_shutters",
-  all_partial: "scene.apri_scuretti_parziale",
   all_close: "scene.chiudi_scuretti",
   shutters: [
     { name: "Mare", open: "scene.apri_mare", close: "scene.chiudi_mare", state: "input_boolean.scuretto_mare" },
     { name: "Monte", open: "scene.apri_monte", close: "scene.chiudi_monte", state: "input_boolean.scuretto_monte" },
     { name: "Stairs", open: "scene.apri_scale", close: "scene.chiudi_scale", state: "input_boolean.scuretto_scale" },
-    { name: "Bathroom", open: "scene.apri_bagno", close: "scene.chiudi_bagno", state: "input_boolean.scuretto_bagno" },
     { name: "Living door", door: true, open: "scene.apri_soggiorno", close: "scene.chiudi_soggiorno", state: "input_boolean.scuretto_soggiorno" },
-    
   ],
 });
 
@@ -221,7 +228,13 @@ tile({ entity: "climate.soggiorno" });
 tile({ entity: "cover.garage" });
 tile({ entity: "sensor.temperatura_esterna" });
 tile({ entity: "sensor.umidita" });
+ent("scene.apri_tutto", "2026-12-06", { friendly_name: "Open shutters", icon: "mdi:window-shutter-open" });
+ent("scene.cancello", "2026-12-06", { friendly_name: "Gate", icon: "mdi:gate" });
+ent("scene.buonanotte", "2026-12-06", { friendly_name: "Good night", icon: "mdi:weather-night" });
+tile({ entity: "scene.apri_tutto", layout: "vertical", color: "blue" });
 tile({ entity: "scene.chiudi_scuretti", layout: "vertical", color: "purple", confirmation: "Close all shutters?", confirm_label: "Close" });
+tile({ entity: "scene.cancello", layout: "vertical", color: "teal", confirmation: "Open the gate?", confirm_label: "Open" });
+tile({ entity: "scene.buonanotte", layout: "vertical", color: "indigo" });
 
 (window as any).randomize = () => {
   states["sensor.zs2es010p22212_generating_power"].state = String(Math.round(Math.random() * 6000));
@@ -231,3 +244,12 @@ tile({ entity: "scene.chiudi_scuretti", layout: "vertical", color: "purple", con
 };
 
 push();
+
+
+// Lay the tiles out like a Home Assistant section: 12 columns, each tile spans
+// what its getGridOptions() asks for.
+grid.querySelectorAll<any>("home-button-card").forEach((el) => {
+  const g = el.getGridOptions();
+  el.style.gridColumn = `span ${g.columns}`;
+  el.style.gridRow = `span ${g.rows}`;
+});
