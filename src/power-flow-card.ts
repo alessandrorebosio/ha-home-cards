@@ -13,6 +13,12 @@ interface NodeOpts {
 
 export interface SolarConfig extends NodeOpts {
   entity: string;
+  /**
+   * Where the solar energy goes. "auto" (default): house first, the rest to
+   * the grid. "grid": the plant has its own connection and feeds the grid only;
+   * the grid sensor (or `home`) then measures just what the house draws.
+   */
+  to?: "auto" | "grid";
 }
 
 export interface GridConfig extends NodeOpts {
@@ -108,8 +114,37 @@ export const computeFlows = (i: {
   grid?: number;
   battery?: number;
   home?: number;
+  /** "grid": all solar is exported, the house is fed by the grid (and battery). */
+  solarTo?: "auto" | "grid";
 }): Flows => {
   const solar = Math.max(0, i.solar ?? 0);
+  if (i.solarTo === "grid") {
+    const battery = i.battery ?? 0;
+    const batteryDischarge = Math.max(0, battery);
+    const batteryCharge = Math.max(0, -battery);
+    // The meter (or the home sensor) measures the house side only.
+    const houseGrid = i.grid ?? (i.home !== undefined ? i.home - battery : 0);
+    const houseImport = Math.max(0, houseGrid);
+    const gridToBattery = Math.min(houseImport, batteryCharge);
+    const gridToHome = houseImport - gridToBattery;
+    const batteryToGrid = Math.max(0, -houseGrid);
+    const batteryToHome = Math.max(0, batteryDischarge - batteryToGrid);
+    return {
+      solar,
+      gridImport: houseImport,
+      gridExport: solar + batteryToGrid,
+      batteryCharge,
+      batteryDischarge,
+      home: i.home !== undefined && i.grid !== undefined ? Math.max(0, i.home) : gridToHome + batteryToHome,
+      solarToHome: 0,
+      solarToBattery: 0,
+      solarToGrid: solar,
+      gridToHome,
+      gridToBattery,
+      batteryToHome,
+      batteryToGrid,
+    };
+  }
   const battery = i.battery ?? 0;
   const batteryDischarge = Math.max(0, battery);
   const batteryCharge = Math.max(0, -battery);
@@ -214,6 +249,7 @@ export class PowerFlowCard extends LitElement {
       grid: g,
       battery: b,
       home: home?.entity ? watts(h, home.entity) : undefined,
+      solarTo: solar?.to,
     });
     return { solar, grid, battery, home, flows, soc: num(h, battery?.soc) };
   }
@@ -297,7 +333,9 @@ export class PowerFlowCard extends LitElement {
     const t = c.threshold ?? 10;
     const gridCls = exporting ? "grid-out" : "grid-in";
     const batteryCls = f.batteryCharge > f.batteryDischarge ? "battery-in" : "battery-out";
-    const selfShare = f.home > 0 ? ((f.solarToHome + f.batteryToHome) / f.home) * 100 : undefined;
+    // With solar wired straight to the grid the house never uses it: no badge unless a battery helps.
+    const selfShare =
+      f.home > 0 && (solar?.to !== "grid" || hasBattery) ? ((f.solarToHome + f.batteryToHome) / f.home) * 100 : undefined;
 
     // Consumers list.
     const min = c.min_consumer_power ?? 0;

@@ -28,7 +28,7 @@ type *Dashboard*, then install. Updates arrive like any other card.
 **By hand:**
 
 1. Copy `dist/ha-home-cards.js` to `<config>/www/home-cards/ha-home-cards.js`.
-2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.9`, type *JavaScript module*.
+2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.10`, type *JavaScript module*.
    Bump `?v=` after every update so browsers reload it.
 
 ## Configuration
@@ -109,6 +109,9 @@ unsigned ones. Values in W, kW or MW are converted.
 * Battery signed sensor: positive = discharging, negative = charging.
 * Without `grid` the card computes it from `home` (right when the main meter
   measures the house load). Without `home`, the house load is computed from the sources.
+* `solar.to: grid` is for a plant with its own grid connection: all solar is drawn
+  going to the grid, the house is fed by the grid only, and the grid/home sensor
+  measures just what the house draws.
 
 ```yaml
 # Solar + grid, main meter on the house load
@@ -121,6 +124,15 @@ consumers:
   - entity: sensor.heat_pump_total_power
     name: Heat pump
     icon: mdi:heat-pump-outline
+```
+
+```yaml
+# Solar on its own connection, feeding the grid only
+type: custom:home-power-flow-card
+solar:
+  entity: sensor.pv_power
+  to: grid
+home: sensor.house_power
 ```
 
 ```yaml

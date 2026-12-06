@@ -173,6 +173,13 @@ add("home-power-flow-card", {
   battery: { entity: "sensor.battery_power", soc: "sensor.battery_soc" },
 });
 
+// Third instance: solar on its own connection, feeding the grid only.
+add("home-power-flow-card", {
+  title: "Energy (solar to grid)",
+  solar: { entity: "sensor.zs2es010p22212_generating_power", to: "grid" },
+  home: "sensor.grid_total_power",
+});
+
 // Mushroom replacements: chips and button tiles.
 const ent = (id: string, state: string, attributes: Record<string, any>) =>
   (states[id] = { entity_id: id, state, attributes, last_changed: new Date(Date.now() - 7 * 60000).toISOString() });
