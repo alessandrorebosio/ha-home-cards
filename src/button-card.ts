@@ -188,8 +188,8 @@ export class ButtonCard extends LitElement {
     const vertical = this.config?.layout === "vertical";
     // Climate and media need the full width for their buttons.
     const d = this.config?.entity ? domainOf(this.config.entity) : "";
-    // Tiles with controls (sliders, thermostat, media) take the whole row.
-    const wide = this.hasControls() && ["climate", "media_player", "light"].includes(d);
+    // Thermostat and media controls take the whole row; a slider tile shares it.
+    const wide = this.hasControls() && ["climate", "media_player"].includes(d);
     return { columns: vertical ? 3 : wide ? 12 : 6, rows: vertical ? 2 : this.hasControls() ? 2 : 1, min_columns: 3 };
   }
 

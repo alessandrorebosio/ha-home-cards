@@ -28,7 +28,7 @@ type *Dashboard*, then install. Updates arrive like any other card.
 **By hand:**
 
 1. Copy `dist/ha-home-cards.js` to `<config>/www/home-cards/ha-home-cards.js`.
-2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.8`, type *JavaScript module*.
+2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.9`, type *JavaScript module*.
    Bump `?v=` after every update so browsers reload it.
 
 ## Configuration
@@ -141,7 +141,7 @@ threshold: 10   # W below which a line is drawn idle
 
 Tap does what the domain suggests (toggle lights/switches/fans, run scenes and
 scripts, otherwise more-info); hold opens more-info. Controls appear when they
-make sense: brightness for dimmable lights (always shown, full width), −/+ for climate, open/stop/close
+make sense: brightness for dimmable lights (always shown, half a row so two lights share it), −/+ for climate, open/stop/close
 for covers, play/volume for media, a slider for `number`/`input_number`.
 
 ```yaml
