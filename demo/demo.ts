@@ -121,7 +121,7 @@ add("home-shutter-card", {
     { name: "Stairs", open: "scene.apri_scale", close: "scene.chiudi_scale", state: "input_boolean.scuretto_scale" },
     { name: "Bathroom", open: "scene.apri_bagno", close: "scene.chiudi_bagno", state: "input_boolean.scuretto_bagno" },
     { name: "Living door", door: true, open: "scene.apri_soggiorno", close: "scene.chiudi_soggiorno", state: "input_boolean.scuretto_soggiorno" },
-    { name: "Porch", door: true, open: "scene.apri_portico", close: "scene.chiudi_portico" },
+    
   ],
 });
 

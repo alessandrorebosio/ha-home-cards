@@ -106,6 +106,14 @@ export class ShutterCard extends LitElement {
     if (ids.length) await this.hass.callService("input_boolean", open ? "turn_on" : "turn_off", { entity_id: ids });
   }
 
+  /** Columns that give full rows: 4 → 4 (2×2 on phones), 6 → 3, 2 → 2... */
+  private columns(n: number) {
+    if (n <= 4) return n;
+    if (n % 4 === 0) return 4;
+    if (n % 3 === 0) return 3;
+    return 4;
+  }
+
   /** A window (or door) with two shutter leaves that fold open or close over the glass. */
   private drawing(pos: Pos, door: boolean) {
     const w = 64;
@@ -195,7 +203,7 @@ export class ShutterCard extends LitElement {
               </div>`
             : nothing}
         </div>
-        <div class="grid">${c.shutters.map((s) => this.renderShutter(s))}</div>
+        <div class="grid" style="--cols:${this.columns(c.shutters.length)}">${c.shutters.map((s) => this.renderShutter(s))}</div>
       </ha-card>
     `;
   }
@@ -219,9 +227,15 @@ export class ShutterCard extends LitElement {
       color: var(--primary-text-color);
     }
     .all {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
       gap: 8px;
+    }
+    .all .chip {
+      justify-content: center;
+      min-width: 0;
+      white-space: nowrap;
     }
     button {
       font: inherit;
@@ -256,10 +270,19 @@ export class ShutterCard extends LitElement {
       outline: 2px solid var(--primary-color);
       outline-offset: 2px;
     }
+    ha-card {
+      container-type: inline-size;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
       gap: 8px;
+    }
+    /* Four in a row do not fit a phone: two rows of two keep it symmetric. */
+    @container (max-width: 420px) {
+      .grid[style*="--cols:4"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     .shutter {
       display: flex;
@@ -275,6 +298,10 @@ export class ShutterCard extends LitElement {
     }
     .pic {
       all: unset;
+      box-sizing: border-box;
+      height: 100px; /* same for windows and doors, so every tile lines up */
+      display: grid;
+      place-items: end center;
       cursor: pointer;
       border-radius: 8px;
     }
