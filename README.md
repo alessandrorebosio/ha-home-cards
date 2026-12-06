@@ -28,7 +28,7 @@ type *Dashboard*, then install. Updates arrive like any other card.
 **By hand:**
 
 1. Copy `dist/ha-home-cards.js` to `<config>/www/home-cards/ha-home-cards.js`.
-2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.4`, type *JavaScript module*.
+2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.5`, type *JavaScript module*.
    Bump `?v=` after every update so browsers reload it.
 
 ## Configuration
@@ -53,9 +53,11 @@ entities:
 
 ### Shutters
 
-The shutter switches report no state, so each shutter can point `state` at an
-`input_boolean` that the card turns on/off with the last command. A real contact
-sensor (`binary_sensor`, `on` = open) works too and is used as-is.
+Shutters driven by push-button channels (a short pulse on "open" or "close")
+need no helper: without `state`, the card shows the last command, read from
+which of the two channels changed last. You can still point `state` at an
+`input_boolean` (kept in step with each command) or at a real contact sensor
+(`binary_sensor`, `on` = open), which is used as-is.
 
 ```yaml
 type: custom:home-shutter-card

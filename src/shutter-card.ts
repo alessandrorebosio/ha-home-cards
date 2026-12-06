@@ -55,10 +55,28 @@ export class ShutterCard extends LitElement {
   }
 
   private position(s: Shutter): Pos {
-    if (!s.state) return "unknown";
+    if (!s.state) return this.inferred(s);
     const e = this.hass!.states[s.state];
     if (!isAvailable(e)) return "unknown";
     return ["on", "open", "opening"].includes(e.state) ? "open" : "closed";
+  }
+
+  /**
+   * Without a state entity, push-button switches still tell us the last command:
+   * whichever of the open/close channels changed last was pressed last. Both
+   * changing together (a restart or reconnect) leaves the state unknown.
+   */
+  private inferred(s: Shutter): Pos {
+    const h = this.hass!;
+    const o = s.open ? h.states[s.open] : undefined;
+    const c = s.close ? h.states[s.close] : undefined;
+    if (!o || !c) return "unknown";
+    const time = (e: typeof o) =>
+      ["button", "input_button", "scene"].includes(e.entity_id.split(".")[0]) ? Date.parse(e.state) : Date.parse(e.last_changed);
+    const to = time(o);
+    const tc = time(c);
+    if (!Number.isFinite(to) || !Number.isFinite(tc) || Math.abs(to - tc) < 3000) return "unknown";
+    return to > tc ? "open" : "closed";
   }
 
   private async run(key: string, entity: string | undefined, track?: { state?: string; open: boolean }) {
@@ -121,7 +139,7 @@ export class ShutterCard extends LitElement {
     const label = pos === "open" ? "Open" : pos === "closed" ? "Closed" : "Unknown";
     return html`
       <div class="shutter ${busy ? "busy" : ""}">
-        <button class="pic" @click=${() => moreInfo(this, s.state)} aria-label="${s.name}: ${label}">
+        <button class="pic" @click=${() => moreInfo(this, s.state ?? s.open)} aria-label="${s.name}: ${label}">
           ${this.drawing(pos, !!s.door)}
         </button>
         <div class="name">${s.name}</div>
