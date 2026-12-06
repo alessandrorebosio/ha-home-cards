@@ -214,7 +214,7 @@ tile({ entity: "climate.soggiorno" });
 tile({ entity: "cover.garage" });
 tile({ entity: "sensor.temperatura_esterna" });
 tile({ entity: "sensor.umidita" });
-tile({ entity: "scene.chiudi_scuretti", layout: "vertical", color: "purple" });
+tile({ entity: "scene.chiudi_scuretti", layout: "vertical", color: "purple", confirmation: "Close all shutters?", confirm_label: "Close" });
 
 (window as any).randomize = () => {
   states["sensor.zs2es010p22212_generating_power"].state = String(Math.round(Math.random() * 6000));

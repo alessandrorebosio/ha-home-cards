@@ -143,3 +143,51 @@ export const registerCard = (type: string, name: string, description: string) =>
     w.customCards.push({ type, name, description, preview: true });
   }
 };
+
+/**
+ * Asks for confirmation in a small modal dialog that follows the theme.
+ * Resolves true only when the user presses the confirm button.
+ */
+export const confirmAction = (text: string, confirmLabel = "Confirm", cancelLabel = "Cancel"): Promise<boolean> =>
+  new Promise((resolve) => {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-label", text);
+    dialog.innerHTML = `
+      <style>
+        .hc-confirm{border:none;padding:24px;border-radius:28px;max-width:min(320px,calc(100vw - 48px));
+          background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color,#1c1b1f);
+          font-family:var(--ha-font-family-body,Roboto,system-ui,sans-serif);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+        .hc-confirm::backdrop{background:rgba(0,0,0,.45)}
+        .hc-confirm p{margin:0 0 24px;font-size:1rem;line-height:1.5}
+        .hc-confirm .row{display:flex;justify-content:flex-end;gap:8px}
+        .hc-confirm button{all:unset;cursor:pointer;padding:10px 20px;border-radius:20px;font-size:.9rem;font-weight:500}
+        .hc-confirm .cancel{color:var(--primary-color,#3f6fd8)}
+        .hc-confirm .ok{background:var(--error-color,#db4437);color:#fff}
+        .hc-confirm button:focus-visible{outline:2px solid var(--primary-color,#3f6fd8);outline-offset:2px}
+      </style>
+      <p></p>
+      <div class="row"><button class="cancel"></button><button class="ok"></button></div>`;
+    dialog.className = "hc-confirm";
+    dialog.querySelector("p")!.textContent = text;
+    dialog.querySelector<HTMLButtonElement>(".cancel")!.textContent = cancelLabel;
+    dialog.querySelector<HTMLButtonElement>(".ok")!.textContent = confirmLabel;
+    let result = false;
+    const close = (v: boolean) => {
+      result = v;
+      dialog.close();
+    };
+    dialog.querySelector(".cancel")!.addEventListener("click", () => close(false));
+    dialog.querySelector(".ok")!.addEventListener("click", () => close(true));
+    dialog.addEventListener("click", (e) => e.target === dialog && close(false)); // tap outside
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(result);
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>(".cancel")!.focus(); // the safe choice is the default
+  });
+
+/** Text for a confirmation option: true gives a generic question. */
+export const confirmText = (confirmation: boolean | string | undefined, name: string) =>
+  confirmation ? (typeof confirmation === "string" ? confirmation : `${name}?`) : undefined;

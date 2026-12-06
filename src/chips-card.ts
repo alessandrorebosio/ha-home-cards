@@ -3,6 +3,8 @@ import { customElement, property, state } from "lit/decorators.js";
 import {
   HomeAssistant,
   TapAction,
+  confirmAction,
+  confirmText,
   defaultTap,
   domainOf,
   isActive,
@@ -29,6 +31,9 @@ export interface Chip {
   color?: string;
   tap_action?: TapAction;
   hold_action?: TapAction;
+  /** Ask before running the tap action: true or the question to show. */
+  confirmation?: boolean | string;
+  confirm_label?: string;
 }
 
 export interface ChipsCardConfig {
@@ -95,7 +100,13 @@ export class ChipsCard extends LitElement {
   private press(i: number, chip: Chip) {
     let h = this.handlers.get(i);
     if (!h) {
-      const tap = () => void runTap(this, this.hass!, chip.entity, chip.tap_action ?? (chip.entity ? defaultTap(chip.entity) : "none"));
+      const tap = async () => {
+        const action = chip.tap_action ?? (chip.entity ? defaultTap(chip.entity) : "none");
+        const name = chip.name ?? (chip.entity ? this.hass!.states[chip.entity]?.attributes.friendly_name : undefined) ?? chip.content ?? "";
+        const question = action !== "more-info" ? confirmText(chip.confirmation, name) : undefined;
+        if (question && !(await confirmAction(question, chip.confirm_label))) return;
+        void runTap(this, this.hass!, chip.entity, action);
+      };
       const hold = () => void runTap(this, this.hass!, chip.entity, chip.hold_action ?? "more-info");
       h = pressHandlers(tap, hold);
       this.handlers.set(i, h);

@@ -4,6 +4,8 @@ import {
   HassEntity,
   HomeAssistant,
   TapAction,
+  confirmAction,
+  confirmText,
   defaultTap,
   domainOf,
   isActive,
@@ -36,6 +38,10 @@ export interface ButtonCardConfig {
   attribute?: string;
   tap_action?: TapAction;
   hold_action?: TapAction;
+  /** Ask before running the tap action: true or the question to show. */
+  confirmation?: boolean | string;
+  /** Label of the confirm button. Default "Confirm". */
+  confirm_label?: string;
   /** Domain controls (slider, buttons). Default true. */
   controls?: boolean;
 }
@@ -282,10 +288,18 @@ export class ButtonCard extends LitElement {
     return base;
   }
 
-  private tap = () => {
+  private tap = async () => {
     const c = this.config!;
-    void runTap(this, this.hass!, c.entity, c.tap_action ?? (c.entity ? defaultTap(c.entity) : "none"));
+    const action = c.tap_action ?? (c.entity ? defaultTap(c.entity) : "none");
+    const question = action !== "more-info" ? confirmText(c.confirmation, this.displayName()) : undefined;
+    if (question && !(await confirmAction(question, c.confirm_label))) return;
+    void runTap(this, this.hass!, c.entity, action);
   };
+
+  private displayName() {
+    const c = this.config!;
+    return c.name ?? this.stateObj?.attributes.friendly_name ?? c.entity ?? "";
+  }
 
   private hold = () => {
     const c = this.config!;
