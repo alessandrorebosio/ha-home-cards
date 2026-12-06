@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { HomeAssistant, fmt, moreInfo, num, registerCard } from "./ha";
+import { editor } from "./editors";
 
 /* ----------------------------------------------------------------------------
  * Configuration
@@ -222,6 +223,10 @@ export class PowerFlowCard extends LitElement {
 
   getGridOptions() {
     return { columns: 12, rows: "auto" };
+  }
+
+  static getConfigElement() {
+    return editor("home-power-flow-card")();
   }
 
   static getStubConfig() {

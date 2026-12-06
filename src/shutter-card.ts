@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { HomeAssistant, activate, isAvailable, moreInfo, registerCard } from "./ha";
+import { editor } from "./editors";
 
 export interface Shutter {
   name: string;
@@ -48,6 +49,10 @@ export class ShutterCard extends LitElement {
 
   getGridOptions() {
     return { columns: 12, rows: "auto" };
+  }
+
+  static getConfigElement() {
+    return editor("home-shutter-card")();
   }
 
   static getStubConfig() {

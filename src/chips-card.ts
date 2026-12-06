@@ -14,6 +14,7 @@ import {
   runTap,
   stateText,
 } from "./ha";
+import { editor } from "./editors";
 
 /**
  * A row of small rounded chips: entity states (temperature, alarm, people) and
@@ -91,6 +92,10 @@ export class ChipsCard extends LitElement {
 
   getGridOptions() {
     return { columns: 12, rows: 1 };
+  }
+
+  static getConfigElement() {
+    return editor("home-chips-card")();
   }
 
   static getStubConfig() {

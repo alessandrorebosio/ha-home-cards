@@ -190,4 +190,4 @@ export const confirmAction = (text: string, confirmLabel = "Confirm", cancelLabe
 
 /** Text for a confirmation option: true gives a generic question. */
 export const confirmText = (confirmation: boolean | string | undefined, name: string) =>
-  confirmation ? (typeof confirmation === "string" ? confirmation : `${name}?`) : undefined;
+  confirmation ? (typeof confirmation === "string" && confirmation !== "true" ? confirmation : `${name}?`) : undefined;

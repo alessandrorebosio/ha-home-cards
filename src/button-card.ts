@@ -16,6 +16,7 @@ import {
   runTap,
   stateText,
 } from "./ha";
+import { editor } from "./editors";
 
 /**
  * One tile for any entity, Material 3 style: a round icon that lights up with
@@ -191,6 +192,10 @@ export class ButtonCard extends LitElement {
     // Thermostat and media controls take the whole row; a slider tile shares it.
     const wide = this.hasControls() && ["climate", "media_player"].includes(d);
     return { columns: vertical ? 3 : wide ? 12 : 6, rows: vertical ? 2 : this.hasControls() ? 2 : 1, min_columns: 3 };
+  }
+
+  static getConfigElement() {
+    return editor("home-button-card")();
   }
 
   static getStubConfig(hass: HomeAssistant) {

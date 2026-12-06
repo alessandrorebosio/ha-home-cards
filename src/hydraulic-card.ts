@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { HomeAssistant, fmt, moreInfo, num, registerCard } from "./ha";
+import { editor } from "./editors";
 
 export interface HydraulicCircuit {
   name: string;
@@ -41,6 +42,10 @@ export class HydraulicCard extends LitElement {
 
   getGridOptions() {
     return { columns: 12, rows: "auto" };
+  }
+
+  static getConfigElement() {
+    return editor("home-hydraulic-card")();
   }
 
   static getStubConfig() {

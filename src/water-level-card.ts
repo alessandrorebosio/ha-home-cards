@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { HomeAssistant, fmt, moreInfo, num, registerCard } from "./ha";
+import { editor } from "./editors";
 
 export interface WaterLevelEntity {
   entity: string;
@@ -46,6 +47,10 @@ export class WaterLevelCard extends LitElement {
 
   getGridOptions() {
     return { columns: 12, rows: 4, min_rows: 3 };
+  }
+
+  static getConfigElement() {
+    return editor("home-water-level-card")();
   }
 
   static getStubConfig() {

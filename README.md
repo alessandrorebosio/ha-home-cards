@@ -28,10 +28,12 @@ type *Dashboard*, then install. Updates arrive like any other card.
 **By hand:**
 
 1. Copy `dist/ha-home-cards.js` to `<config>/www/home-cards/ha-home-cards.js`.
-2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.10`, type *JavaScript module*.
+2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.11`, type *JavaScript module*.
    Bump `?v=` after every update so browsers reload it.
 
 ## Configuration
+
+Every card has a visual editor: add it from the dashboard with **Add card → Home Cards**, or open an existing one with **Edit**. All the options below are there as fields; YAML is optional.
 
 ### Water level
 

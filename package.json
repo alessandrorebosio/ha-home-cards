@@ -1,6 +1,6 @@
 {
   "name": "ha-home-cards",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "license": "MIT",
   "description": "Dependency-free Lovelace cards for Home Assistant: power flow, buttons, chips, water level, shutters, hydraulic schema",
   "type": "module",
