@@ -42,6 +42,11 @@ export interface ButtonCardConfig {
   confirmation?: boolean | string;
   /** Label of the confirm button. Default "Confirm". */
   confirm_label?: string;
+  /**
+   * Brightness / speed slider for lights and fans: "always" (default, the tile
+   * keeps its shape on and off), "when_on", or "never" (on/off only).
+   */
+  slider?: "always" | "when_on" | "never";
   /** Domain controls (slider, buttons). Default true. */
   controls?: boolean;
 }
@@ -201,9 +206,11 @@ export class ButtonCard extends LitElement {
     const s = this.stateObj;
     if (!s || this.config?.controls === false || this.config?.layout === "vertical") return false;
     const d = domainOf(s.entity_id);
-    // Dimmable lights always show the slider, so the tile looks the same on and off.
+    const slider = this.config?.slider ?? "always";
+    if ((d === "light" || d === "fan") && (slider === "never" || (slider === "when_on" && s.state !== "on"))) return false;
+    // By default dimmable lights always show the slider, so the tile looks the same on and off.
     if (d === "light") return isAvailable(s) && this.dimmable(s);
-    if (d === "fan") return s.state === "on" && s.attributes.percentage !== undefined;
+    if (d === "fan") return isAvailable(s) && s.attributes.percentage !== undefined;
     if (d === "media_player") return s.state !== "off" && isAvailable(s);
     return ["climate", "cover", "number", "input_number"].includes(d) && isAvailable(s);
   }
@@ -375,7 +382,7 @@ export class ButtonCard extends LitElement {
       // Dragging an off light turns it on at that brightness; dragging to 0 turns it off.
       return this.slider(pct, 0, 100, 1, (v) => (v <= 0 ? this.call("light", "turn_off") : this.call("light", "turn_on", { brightness_pct: v })), "%");
     }
-    if (d === "fan") return this.slider(s.attributes.percentage ?? 0, 0, 100, s.attributes.percentage_step ?? 1, (v) => this.call("fan", "set_percentage", { percentage: Math.round(v) }), "%");
+    if (d === "fan") return this.slider(s.state === "on" ? s.attributes.percentage ?? 0 : 0, 0, 100, s.attributes.percentage_step ?? 1, (v) => this.call("fan", "set_percentage", { percentage: Math.round(v) }), "%");
     if (d === "number" || d === "input_number") {
       const a = s.attributes;
       return this.slider(Number(s.state), a.min ?? 0, a.max ?? 100, a.step ?? 1, (v) => this.call(d, "set_value", { value: v }), a.unit_of_measurement ?? "");

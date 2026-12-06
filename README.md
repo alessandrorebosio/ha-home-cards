@@ -28,7 +28,7 @@ type *Dashboard*, then install. Updates arrive like any other card.
 **By hand:**
 
 1. Copy `dist/ha-home-cards.js` to `<config>/www/home-cards/ha-home-cards.js`.
-2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.7`, type *JavaScript module*.
+2. *Settings → Dashboards → ⋮ → Resources → Add*: URL `/local/home-cards/ha-home-cards.js?v=0.2.8`, type *JavaScript module*.
    Bump `?v=` after every update so browsers reload it.
 
 ## Configuration
@@ -154,6 +154,7 @@ layout: horizontal       # or vertical (square tile, no controls)
 secondary: state         # state | last-changed | none | any text
 attribute: current_temperature   # optional, shown instead of the state
 controls: true
+slider: always           # lights/fans: always (default) | when_on | never
 tap_action: toggle       # toggle | more-info | run | none | {service, data, target}
 hold_action: more-info
 confirmation: "Turn off heavy loads?"   # optional: ask before the tap action (true = generic question)
