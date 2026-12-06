@@ -64,12 +64,13 @@ export class HydraulicCard extends LitElement {
     ></div>`;
   }
 
-  private node(icon: string, label: string, value: string, entity?: string, sub?: string) {
+  /** Every block in the chain has the same shape: picture, name, value, detail. */
+  private node(visual: unknown, label: string, value: string, entity?: string, sub?: string) {
     return html`<button class="node" @click=${() => moreInfo(this, entity)}>
-      <ha-icon .icon=${icon}></ha-icon>
+      <div class="visual">${typeof visual === "string" ? html`<ha-icon .icon=${visual}></ha-icon>` : visual}</div>
       <div class="nlabel">${label}</div>
       <div class="nvalue">${value}</div>
-      ${sub ? html`<div class="nsub">${sub}</div>` : nothing}
+      <div class="nsub">${sub ?? "\u00a0"}</div>
     </button>`;
   }
 
@@ -136,16 +137,16 @@ export class HydraulicCard extends LitElement {
               ${this.pipe(totalFlow)}`
             : nothing}
           ${c.buffer
-            ? html`<button class="tank" @click=${() => moreInfo(this, c.buffer?.top)}>
-                <div class="tankbody">
-                  <div class="layer hot"><span>${fmt(top, 1, "°")}</span></div>
-                  <div class="layer cold"><span>${fmt(bottom, 1, "°")}</span></div>
-                </div>
-                <div class="nlabel">${c.buffer.name ?? "Buffer"}</div>
-              </button>
+            ? html`${this.node(
+                html`<div class="tankbody"><div class="layer hot"></div><div class="layer cold"></div></div>`,
+                c.buffer.name ?? "Buffer",
+                fmt(top, 1, "°C"),
+                c.buffer.top,
+                `bottom ${fmt(bottom, 1, "°")}`,
+              )}
               ${this.pipe(totalFlow)}`
             : nothing}
-          ${this.node("mdi:thermometer-chevron-up", "Supply", fmt(supply, 1, "°C"), c.supply)}
+          ${this.node("mdi:thermometer-chevron-up", "Supply", fmt(supply, 1, "°C"), c.supply, `${fmt(totalFlow, 1)} l/min`)}
         </div>
         <div class="manifold">${c.circuits.map((x) => this.renderCircuit(x, supply))}</div>
       </ha-card>
@@ -202,21 +203,27 @@ export class HydraulicCard extends LitElement {
       gap: 0;
       margin-bottom: 16px;
     }
-    .node,
-    .tank {
+    .node {
       flex: 0 0 auto;
+      box-sizing: border-box;
+      width: 92px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      min-width: 76px;
-      padding: 10px 8px;
+      padding: 10px 6px;
       border-radius: 16px;
       background: var(--secondary-background-color);
       text-align: center;
     }
-    .node ha-icon {
-      --mdc-icon-size: 26px;
+    .visual {
+      display: grid;
+      place-items: center;
+      height: 48px;
+      margin-bottom: 2px;
+    }
+    .visual ha-icon {
+      --mdc-icon-size: 28px;
       color: var(--primary-color);
     }
     .nlabel {
@@ -232,11 +239,17 @@ export class HydraulicCard extends LitElement {
     .nsub {
       font-size: 0.7rem;
       color: var(--secondary-text-color);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .nvalue,
+    .nlabel {
+      white-space: nowrap;
     }
     .tankbody {
-      width: 44px;
-      height: 64px;
-      border-radius: 14px;
+      width: 30px;
+      height: 48px;
+      border-radius: 10px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
